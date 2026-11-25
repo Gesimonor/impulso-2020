@@ -13,7 +13,7 @@ class Factura(Base):
     fecha = Column(DateTime, nullable=False, default=datetime.utcnow) #Obligatorio
     fecha_vencimiento = Column( DateTime, nullable=True, default=datetime)
     estado = Column(String, nullable=False)#Abonada, Cancelada, Sin monto
-    forma_pago = Column(String, nullable=False)
+    forma_pago = Column(String, nullable=False) #contado  credito 
     observacion = Column(String, nullable=False)
 
     #Columnas foraneas
@@ -82,9 +82,9 @@ def crear_detalles_compras(db,factura_id, formula_id, cantidad, detalle, valor_u
         nuevo_detalle = Detalles_compras(
                     factura_id=factura_id,
                     formula_id=formula_id,
-                    cantidad=None
-                    detalle=None,
-                    valor_unidad=None
+                    cantidad=cantidad,
+                    detalle=detalle,
+                    valor_unidad=valor_unidad
             ) 
 
         for fila_nuevo_detalle in zip( cantidad, detalle, valor_unidad):

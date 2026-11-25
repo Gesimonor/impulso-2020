@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
@@ -29,7 +29,8 @@ def crear_factura_route():
         valor_unidad = request.form.getlist("valor_unitario[]"),
         #tabla de abono
         pago = request.form.get("pago"),
-        forma_pago = request.form.get("forma_pago")
+        forma_pago = request.form.get("forma_pago"),
+        medio_pago= request.form.get("medio_pago")
         )
     flash("Factura creada exitosamente") 
     return redirect(url_for("bluep_facturas.listar_facturas_route"))

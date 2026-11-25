@@ -133,4 +133,4 @@ def pagina_inicio():
 
 #Esto corre el servicio
 if __name__ == "__main__": # el if valida que  que lo estan corriendo a el y no que estan usando de el
-    app.run(debug=True)
+    app.run(debug=True) # esto es lo que permite que yo vea los cambios sin necesidad de estas pagando y encendiendo el servidor

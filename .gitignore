@@ -1,0 +1,72 @@
+# ===========================================================================
+# .gitignore — la lista de lo que git debe IGNORAR
+# ===========================================================================
+# Si un archivo coincide con algún patrón de aquí, git lo deja quieto:
+# no lo sube, no lo versiona, y deja de molestar en "git status".
+#
+# ⚠️ OJO IMPORTANTE: esto solo aplica a archivos que git AÚN NO rastrea.
+# Si un archivo ya está subido, agregarlo aquí no lo saca — hay que
+# sacarlo a mano con:  git rm --cached <archivo>
+# ===========================================================================
+
+
+# --- Basura que Python genera solo ---------------------------------------
+# Cuando importas un módulo, Python guarda una versión "precompilada"
+# para arrancar más rápido la próxima vez. Se regenera siempre, así que
+# subirla no sirve de nada y además ensucia los diffs.
+__pycache__/
+*.pyc
+*.pyo
+
+
+# --- Bases de datos -------------------------------------------------------
+# El .db es tu base de SQLite: un archivo binario que cambia en cada
+# commit y que contiene DATOS de pacientes. No va a GitHub.
+# Cada computador donde corra la app tiene su propia base.
+#
+# 💾 Esto significa que la base NO queda respaldada en GitHub.
+#    Haz copias tú: basta con copiar el archivo a otro lado.
+*.db
+*.sqlite
+*.sqlite3
+
+
+# --- Secretos: claves, tokens, contraseñas -------------------------------
+# El .env guarda la SECRET_KEY y cualquier contraseña. Jamás a GitHub.
+.env
+.env.*
+
+# Credenciales de Google (el archivo de la cuenta de servicio que usa
+# app.py para hablar con Sheets). Si esto se publica, cualquiera puede
+# entrar a tus hojas.
+*-credentials.json
+bbd-optica-*.json
+service-account*.json
+
+
+# --- Configuración de tu editor ------------------------------------------
+# Son tus preferencias personales de VS Code. No son del proyecto.
+.vscode/
+.idea/
+
+
+# --- Entornos virtuales ---------------------------------------------------
+# Si algún día usas venv: son miles de archivos que se reinstalan con
+# "pip install -r requerimientos.txt". Nunca se suben.
+venv/
+.venv/
+env/
+
+
+# --- Archivos del sistema operativo --------------------------------------
+# Windows y Mac dejan estos archivitos invisibles en cada carpeta.
+Thumbs.db
+desktop.ini
+.DS_Store
+
+
+# --- Temporales y PDFs generados -----------------------------------------
+# Los PDF que genera app.py son resultados, no código fuente.
+*.tmp
+*.log
+*.bak

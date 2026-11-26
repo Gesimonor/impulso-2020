@@ -1,22 +1,9 @@
 """
-logica_paciente.py
-
-Todo lo relacionado con pacientes, en un solo lugar:
-  - Conexión a la base de datos
-  - El modelo Paciente (el "traductor" entre Python y pacientes.db)
-  - Las funciones para crear, consultar, modificar y eliminar pacientes
-
-Tanto el notebook como la app de Flask importan de aquí, para no repetir
-la misma lógica en dos lugares distintos.
-
-logica_paciente.py  → sabe de BASE DE DATOS
-                      "crea un paciente en la BD"
-                      "busca un paciente"
-                      "elimina un paciente"
+1. COlocar las funcionalidad de los roles
 """
 
 from datetime import datetime
-from sqlalchemy import  Column, Integer, String, DateTime, ForeignKey
+from sqlalchemy import  Column, Integer, String, DateTime, ForeignKey, or_
 from infraestructura_db import Base, SessionLocal
 
 # ===========================================================================
@@ -49,9 +36,9 @@ class Paciente(Base):#Las clases son moldes y estos moldes dan objetos como los 
 
 """
 with SessionLocal() as session: #esta funcion imprimira todo lo que contiene la base de datos BORRAR CUANDO NO  SE NECESITE
-    usuarios = session.query(Usuario).all()
+    usuarios = session.query(Paciente.documento).all()
     for usuario in usuarios:
-        print(usuario)  # ← __repr__ de cada uno
+        print(type(usuario))  # ← __repr__ de cada uno
 """
 # ===========================================================================
 # FUNCIONES DE LÓGICA (crear, consultar, modificar, eliminar)
@@ -62,75 +49,100 @@ with SessionLocal() as session: #esta funcion imprimira todo lo que contiene la 
 
 def crear_paciente(documento, nombre, apellido, celular, correo, fecha_nacimiento, direccion):
     #Pendinete validar que el documento no exista ya en la base de datos, para no crear duplicados
-    db = SessionLocal()
-    nuevo_paciente = Paciente(
-        documento=documento,
-        nombre=nombre,
-        apellido=apellido,
-        celular=celular,
-        correo=correo,
-        fecha_nacimiento=fecha_nacimiento,
-        direccion=direccion
-    )   
-    db.add(nuevo_paciente)
-    db.commit()
-    db.refresh(nuevo_paciente)  # trae el id ya asignado antes de cerrar
-    db.close()
-    return nuevo_paciente
+    with SessionLocal() as db:
+            nuevo_paciente = Paciente(
+                documento=documento,
+                nombre=nombre,
+                apellido=apellido,
+                celular=celular,
+                correo=correo,
+                fecha_nacimiento=fecha_nacimiento,
+                direccion=direccion
+            )   
+            db.add(nuevo_paciente)
+            db.commit()
+            db.refresh(nuevo_paciente)  # trae el id ya asignado antes de cerrar
+            return nuevo_paciente
 
-#crear_paciente("123456789", "Juan", "Pérez", "3001234567", "juan@email.com", "1990-01-01", "Calle 123")
+#crear_paciente("1007773202", "Juan", "Pérez", "3001234567", "juan@email.com", "1990-01-01", "Calle 123")
 #crear_paciente("987654321", "María", "Gómez", "3007654321", "maria@email.com", "1985-05-15", "Calle 456")
 
-def consultar_paciente(documento = None,nombre = None):
-    db = SessionLocal()
-    if documento == None and nombre == None:
-        db.close()
-        return None #este es el caso en que no se encuentra el paciente por documento y nombre
-    elif documento:
-        paciente_pordocumento = db.query(Paciente).filter(Paciente.documento == documento).first()  
-        db.close()
-        return paciente_pordocumento
-    elif nombre:
-        paciente_pornombre = db.query(Paciente).filter(Paciente.nombre == nombre).all()
-        db.close()
-        return paciente_pornombre
+def validar_duplicado(documento):
+    with SessionLocal() as db:
+        documento_val = db.query(Paciente.documento).filter(Paciente.documento == documento).first()
+        if documento_val == None:
+            respuesta = False # Devuelve None si no existe, o el objeto Paciente si ya existe
+        else:
+            respuesta = True
+    return respuesta
+
+
+def validar_duplicado_editar(id, documento):
+    with SessionLocal() as db:
+        documento_val = db.query(Paciente.documento).filter(Paciente.documento == documento, Paciente.id != id).first()
+        if documento_val == None:
+            respuesta = False # Devuelve None si no existe, o el objeto Paciente si ya existe
+        else:
+            respuesta = True
+    return respuesta
+
+#print (prueba)  # Imprime None si el paciente ya existe, o el objeto Paciente si no existe
 
 
 def buscar_por_id_editar(id):
-    db = SessionLocal()
-    paciente_porid = db.query(Paciente).filter(Paciente.id == id).first()
-    db.close()
-    return paciente_porid
+    with SessionLocal() as db:
+        paciente_porid = db.query(Paciente).filter(Paciente.id == id).first()
+        if paciente_porid:
+            return paciente_porid
+        else:
+            return False
 
 def editar_paciente(id,nombre, apellido, documento, celular, correo, fecha_nacimiento, direccion):
-    db = SessionLocal()
-    paciente_modificar = db.query(Paciente).filter(Paciente.id == id).first()
-    paciente_modificar.nombre = nombre
-    paciente_modificar.apellido = apellido 
-    paciente_modificar.documento = documento
-    paciente_modificar.celular = celular
-    paciente_modificar.correo = correo
-    paciente_modificar.fecha_nacimiento = fecha_nacimiento
-    paciente_modificar.direccion = direccion
-    db.commit()
-    db.refresh(paciente_modificar)
-    db.close()
-    return paciente_modificar   
+    with SessionLocal() as db:
+        if db.query(Paciente).filter(Paciente.documento == documento, Paciente.id != id).first():
+            return False # Esto significa que hay otro paciente con el mismo documento, no se puede editar
+        else:
+            paciente_modificar = db.query(Paciente).filter(Paciente.id == id).first()
+            paciente_modificar.nombre = nombre
+            paciente_modificar.apellido = apellido 
+            paciente_modificar.documento = documento
+            paciente_modificar.celular = celular
+            paciente_modificar.correo = correo
+            paciente_modificar.fecha_nacimiento = fecha_nacimiento
+            paciente_modificar.direccion = direccion
+            db.commit()
+            db.refresh(paciente_modificar)
+            return paciente_modificar   
 
 
 def eliminar_paciente(id):
-    db = SessionLocal()
-    paciente_eliminar = db.query(Paciente).filter(Paciente.id == id).first()
-    db.delete(paciente_eliminar)
-    db.commit()
-    db.close()
-    return True
+    with SessionLocal() as db:
+        busqueda = db.query(Paciente).filter(Paciente.id == id).first()
+        if busqueda == None:
+            return False
+        else:
+            db.delete(busqueda)
+            db.commit()
+            return True
 
 def listar_pacientes():
-    db = SessionLocal()
-    ultimos_20pacientes = db.query(Paciente).order_by(Paciente.fecha_creacion). limit(20).all()
-    db.close()
+    with SessionLocal() as db:
+        ultimos_20pacientes = db.query(Paciente).order_by(Paciente.fecha_creacion).limit(20).all()
     return ultimos_20pacientes
+
+
+def consultar_pordatos(valor_buscar):
+    with SessionLocal() as db:
+        parametro = f"%{valor_buscar}%" #POr DRY no repitas codigo, que se ejecuten estas operacion1 1 vez y que traiga el dato
+        lista_pordatos = db.query(Paciente).filter(
+            or_(
+                Paciente.nombre.ilike(parametro),
+                Paciente.apellido.ilike(parametro),
+                Paciente.documento.ilike(parametro)
+                )
+        ).all()
+        return lista_pordatos
+
 
 
 

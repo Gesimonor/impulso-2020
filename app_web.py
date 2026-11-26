@@ -8,7 +8,7 @@ Abrir en el navegador:  http://127.0.0.1:5000
 Info de puertos importante
 0 - 1023    → reservados del sistema, no tocar 
 1024 - 65535 → libres para usar 
-
+l
 Info de IP 
 El rango 127.x.x.x está reservado para localhost:
 
@@ -20,15 +20,18 @@ El rango 127.x.x.x está reservado para localhost:
 http://localhost/      → mismo que 127.0.0.1
 http://127.0.0.1/      → mismo que localhost
 """
-from rutas.bp_pacientes import blueprint_pacientes    #Esto trae he ,importa y trae la carpeta de ruta
-from rutas.bp_formulas import blueprint_formulas    #Esto trae he ,importa y trae la carpeta de ruta
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_login import (
     LoginManager, UserMixin, login_user, logout_user,
     login_required, current_user,
 )
 
+from rutas.bp_pacientes import blueprint_pacientes    #Esto trae he ,importa y trae la carpeta de ruta
+from rutas.bp_formulas import blueprint_formulas    #Esto trae he ,importa y trae la carpeta de ruta
+from rutas.bp_facturas import blueprint_facturas
+
 from logica_usuario import Usuario, SessionLocal, buscar_por_correo, verificar_contrasena
+from logica_facturas import Factura, Detalles_compras, Abonos
 from infraestructura_db import Base, engine
 
 Base.metadata.create_all(engine)
@@ -39,13 +42,14 @@ app.secret_key = "cambia-esto-por-una-clave-secreta-real" # y esto es super ipor
 # Blueprint
 app.register_blueprint(blueprint_pacientes)#Esta es la que trae el blueprint de pacientes
 app.register_blueprint(blueprint_formulas) #Esta es la que trae el blueprint de formulas
+app.register_blueprint(blueprint_facturas)#POr fin Facturas
 
 
 #ESTO ES CONFIGURACION DE SEGURIDAD QUE VALIDA QUE SIEMPRE SE LOGUEN Y SI NO PUES NO PUEDES ENTRAR A LA APP
 
 login_manager = LoginManager() #es el gestor de los usuario, Flask por si solo no sabe de usuarios y pide ayuda a LoginManager para hacer como esa duanas en la mpagina web
 login_manager.init_app(app) #este instala a LoginManager dentro de la pagina web    
-login_manager.login_view = "login" #esta es super importante, si alguien intenta entrar sin estar logeado esta linia dice que automaticamente valla a login.html
+login_manager.login_view = "iniciar_sesion" #esta es super importante, si alguien intenta entrar sin estar logeado esta linia dice que automaticamente valla a login.html
 login_manager.login_message = "Inicia sesión para continuar." # y este es un mensajito para recordarle que debe hacer login para usar la app
 
 
@@ -129,4 +133,4 @@ def pagina_inicio():
 
 #Esto corre el servicio
 if __name__ == "__main__": # el if valida que  que lo estan corriendo a el y no que estan usando de el
-    app.run(debug=True)
+    app.run(debug=True) # esto es lo que permite que yo vea los cambios sin necesidad de estas pagando y encendiendo el servidor

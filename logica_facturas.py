@@ -11,10 +11,10 @@ class Factura(Base):
     paciente_id = Column(Integer,ForeignKey("pacientes.id"), nullable=False) #obligatorio
 
     fecha = Column(DateTime, nullable=False, default=datetime.utcnow) #Obligatorio
-    fecha_vencimiento = Column( DateTime, nullable=True, default=datetime)
+    fecha_vencimiento = Column( DateTime, nullable=True)
     estado = Column(String, nullable=False)#Abonada, Cancelada, Sin monto
     forma_pago = Column(String, nullable=False) #contado  credito 
-    observacion = Column(String, nullable=False)
+    observacion = Column(String, nullable=True)
 
     #Columnas foraneas
     paciente = relationship("Paciente")
@@ -78,21 +78,18 @@ def crear_factura(paciente_id, formula_id, fecha, observacion, cantidad, detalle
         db.commit()
     return nueva_factura
 
-def crear_detalles_compras(db,factura_id, formula_id, cantidad, detalle, valor_unidad):
+def crear_detalles_compras(db, factura_id, formula_id, cantidad, detalle, valor_unidad):
+    for cantidad_fila, detalle_fila, valor_fila in zip(cantidad, detalle, valor_unidad):
         nuevo_detalle = Detalles_compras(
-                    factura_id=factura_id,
-                    formula_id=formula_id,
-                    cantidad=cantidad,
-                    detalle=detalle,
-                    valor_unidad=valor_unidad
-            ) 
+            factura_id=factura_id,        # igual en todas las filas
+            formula_id=formula_id,        # igual en todas las filas
+            cantidad=cantidad_fila,       # varía por vuelta
+            detalle=detalle_fila,
+            valor_unidad=valor_fila
+        )
+        db.add(nuevo_detalle)
 
-        for fila_nuevo_detalle in zip( cantidad, detalle, valor_unidad):
-            Detalles_compras.cantidad = fila_nuevo_detalle[0]
-            Detalles_compras.detalle = fila_nuevo_detalle[1]
-            Detalles_compras.valor_unidad = fila_nuevo_detalle[2]
-            db.add(nuevo_detalle)
-            db.flush()
+    db.flush()                            # una sola vez, afuera del ciclo
         
         
 

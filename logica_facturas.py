@@ -107,4 +107,4 @@ def buscar_factura(factura_id):
           factura = db.query(Factura).filter(Factura.id == factura_id).first()
           detalles_compras = db.query(Detalles_compras).filter(Detalles_compras.factura_id == factura_id).all()
           abonos = db.query(Abonos).filter(Abonos.factura_id == factura_id).all()  
-        return factura, detalles_compras, abonos
+    return factura, detalles_compras, abonos

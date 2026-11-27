@@ -26,10 +26,10 @@ class Detalles_compras(Base):
 
     id = Column(Integer, primary_key=True)
     factura_id = Column(Integer, ForeignKey("facturas.id"), nullable=False)
+    formula_id = Column(Integer,ForeignKey("formulas.id"), nullable=True)
     cantidad = Column(Integer, nullable=True)
     detalle = Column(String, nullable=False)
     valor_unidad = Column(Integer, nullable=True)
-    formula_id = Column(Integer,ForeignKey("formulas.id"), nullable=True)
 
     def __repr__(self):#Este __repr__ es una variable especial que se encarga de ejecutarse cuando llamas al objeto creado con el molde es bueno para mirar que creaste o que se creo
         return f"<{self.id})>"#el self es un espacio de memoria temporal para almacenar lo que contiene el objeto y posterior ponerlo en la varibale correspodiente es como el carrito que lleva las maletas de la recepion a la habitacion
@@ -90,9 +90,6 @@ def crear_detalles_compras(db, factura_id, formula_id, cantidad, detalle, valor_
         db.add(nuevo_detalle)
 
     db.flush()                            # una sola vez, afuera del ciclo
-        
-        
-
 
 def crear_abono(db, factura_id, fecha, pago, medio_pago):
         nuevo_abono = Abonos(
@@ -103,3 +100,11 @@ def crear_abono(db, factura_id, fecha, pago, medio_pago):
         )
         db.add(nuevo_abono)
         db.flush()
+
+
+def buscar_factura(factura_id):
+    with SessionLocal() as db:
+          factura = db.query(Factura).filter(Factura.id == factura_id).first()
+          detalles_compras = db.query(Detalles_compras).filter(Detalles_compras.factura_id == factura_id).all()
+          abonos = db.query(Abonos).filter(Abonos.factura_id == factura_id).all()  
+        return factura, detalles_compras, abonos
